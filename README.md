@@ -43,7 +43,7 @@ fi
 docker compose up -d --wait
 ```
 
-MySQL 默认监听 `127.0.0.1:3307`。`smbms_db.sql` 仅在空数据卷上自动导入；后续启动复用卷里的数据，不会重置账号或业务记录。
+MySQL 默认监听 `127.0.0.1:3307`。`db/migrations/smbms_db.sql` 仅在空数据卷上自动导入；后续启动复用卷里的数据，不会重置账号或业务记录。
 
 ### 2. 构建并设置管理员密码
 
@@ -117,7 +117,7 @@ src/main/resources/templates/  # Thymeleaf 页面和 HTMX 片段
 src/main/resources/static/     # 应用样式和脚本
 src/test/                      # MVC、权限和模板回归测试
 compose.yaml                   # 本地 MySQL
-smbms_db.sql                   # 新库初始化
+db/migrations/smbms_db.sql                   # 新库初始化
 db/migrations/                # 旧库增量迁移
 docs/screenshots/             # 界面截图
 ```
