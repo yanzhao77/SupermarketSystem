@@ -15,6 +15,7 @@ services:
     volumes:
       - mysql-data-v2:/var/lib/mysql
       - ./db/migrations/smbms_db.sql:/docker-entrypoint-initdb.d/01-smbms.sql:ro
+      - ./db/migrations/003-warehouse.sql:/docker-entrypoint-initdb.d/03-warehouse.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -u \"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT 1 FROM smbms_user LIMIT 1'"]
       interval: 5s

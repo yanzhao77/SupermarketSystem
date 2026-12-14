@@ -4,6 +4,13 @@ import cn.bdqn.security.AccountPrincipal;
 import cn.bdqn.sys.dto.UserListRow;
 import cn.bdqn.sys.service.BusinessException;
 import cn.bdqn.sys.service.UserService;
+import cn.bdqn.warehouse.OperationsDashboard;
+import cn.bdqn.warehouse.WarehouseService;
+import cn.bdqn.warehouse.WarehouseData;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.UUID;
+import java.util.stream.IntStream;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -24,6 +31,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class SupermarketSystemApplicationTests {
     @Autowired MockMvc mvc;
     @MockitoBean UserService users;
+    @MockitoBean WarehouseService warehouse;
+    @MockitoBean OperationsDashboard dashboard;
 
     private static AccountPrincipal admin() { return new AccountPrincipal(1, "admin", "unused", "SMBMS_ADMIN"); }
     private static AccountPrincipal manager() { return new AccountPrincipal(2, "manager", "unused", "SMBMS_MANAGER"); }
@@ -88,5 +97,61 @@ class SupermarketSystemApplicationTests {
             .andExpect(status().isOk()).andExpect(content().string(containsString("当前密码不正确")))
             .andExpect(content().string(not(containsString("sensitive-current"))))
             .andExpect(content().string(not(containsString("temporary-new-password"))));
+    }
+
+    @Test void dashboardRendersOrderBarsAndDataTableOnlyForOperationsRoles() throws Exception {
+        var today = LocalDate.of(2026, 12, 14);
+        var days = IntStream.range(0, 7).mapToObj(i -> new OperationsDashboard.DailyOrder(today.minusDays(6 - i), i)).toList();
+        when(dashboard.summarize()).thenReturn(new OperationsDashboard.Summary(21, 3, 4, new BigDecimal("100.20"), true,
+                2, 6, 1, new OperationsDashboard.Trend(days, 6, today.minusDays(6), today, true)));
+        mvc.perform(get("/").with(user(manager()))).andExpect(status().isOk())
+            .andExpect(content().string(containsString("经营与库存看板")))
+            .andExpect(content().string(containsString("¥100.20")))
+            .andExpect(content().string(containsString("height:100.0000%")))
+            .andExpect(content().string(containsString("查看每日数据表")));
+        clearInvocations(dashboard);
+        mvc.perform(get("/").with(user(new AccountPrincipal(3, "employee", "unused", "SMBMS_EMPLOYEE"))))
+            .andExpect(status().isOk()).andExpect(content().string(not(containsString("经营与库存看板"))));
+        verifyNoInteractions(dashboard);
+    }
+
+    @Test void missingWarehouseSchemaShowsSetupWithoutQueryingStock() throws Exception {
+        mvc.perform(get("/warehouse").with(user(manager()))).andExpect(status().isOk())
+            .andExpect(content().string(containsString("003-warehouse.sql")));
+        verify(warehouse).available();
+        verifyNoMoreInteractions(warehouse);
+    }
+
+    @Test void warehouseHtmxStockQueryPreservesFiltersAndDoesNotReturnFullPage() throws Exception {
+        when(warehouse.available()).thenReturn(true);
+        Page<WarehouseData.Stock> page = new Page<>(1, 1, 2);
+        page.setRecords(List.of(new WarehouseData.Stock(2, "门店仓", "A001", "示例商品", "箱",
+                new BigDecimal("3.500"), new BigDecimal("5.000"), true)));
+        when(warehouse.stocks("A001", 2L, true, 1, 1)).thenReturn(page);
+        mvc.perform(get("/warehouse?q=A001&warehouseId=2&low=true&size=1").with(user(manager())).header("HX-Request", "true"))
+            .andExpect(status().isOk()).andExpect(content().string(not(containsString("<html"))))
+            .andExpect(content().string(containsString("3.5 箱")))
+            .andExpect(content().string(containsString("current=2&amp;size=1&amp;q=A001&amp;warehouseId=2&amp;low=true")));
+    }
+
+    @Test void warehouseWritesRequireCsrfRoleAndValidQuantity() throws Exception {
+        var employee = new AccountPrincipal(3, "employee", "unused", "SMBMS_EMPLOYEE");
+        mvc.perform(get("/warehouse").with(user(employee))).andExpect(status().isForbidden());
+        mvc.perform(post("/warehouse/movements").with(user(employee)).with(csrf())).andExpect(status().isForbidden());
+        mvc.perform(post("/warehouse/movements").with(user(manager()))).andExpect(status().isForbidden());
+        verifyNoInteractions(warehouse);
+        when(warehouse.available()).thenReturn(true);
+        var requestId = UUID.randomUUID();
+        mvc.perform(post("/warehouse/movements").with(user(manager())).with(csrf())
+                .param("warehouseId", "1").param("productId", "2").param("direction", "IN")
+                .param("quantity", "1.0001").param("requestId", requestId.toString()))
+            .andExpect(status().isOk());
+        verify(warehouse, never()).record(any(), anyString());
+        mvc.perform(post("/warehouse/movements").with(user(manager())).with(csrf())
+                .param("warehouseId", "1").param("productId", "2").param("direction", "IN")
+                .param("quantity", "1.250").param("requestId", requestId.toString()))
+            .andExpect(redirectedUrl("/warehouse/movements"));
+        verify(warehouse).record(new WarehouseData.MovementForm(1L, 2L, WarehouseData.Direction.IN,
+                new BigDecimal("1.250"), null, requestId), "manager");
     }
 }

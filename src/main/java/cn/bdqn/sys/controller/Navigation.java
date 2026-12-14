@@ -13,11 +13,15 @@ public class Navigation {
     public void navigation(@AuthenticationPrincipal AccountPrincipal actor, Model model) {
         boolean admin = has(actor, "SMBMS_ADMIN");
         model.addAttribute("canManageUsers", admin);
-        model.addAttribute("canManageOperations", admin || has(actor, "SMBMS_MANAGER"));
+        model.addAttribute("canManageOperations", managesOperations(actor));
         model.addAttribute("actorId", actor == null ? null : actor.id());
     }
 
-    private boolean has(AccountPrincipal actor, String code) {
+    static boolean managesOperations(AccountPrincipal actor) {
+        return has(actor, "SMBMS_ADMIN") || has(actor, "SMBMS_MANAGER");
+    }
+
+    private static boolean has(AccountPrincipal actor, String code) {
         return actor != null && actor.getAuthorities().contains(new SimpleGrantedAuthority(code));
     }
 }

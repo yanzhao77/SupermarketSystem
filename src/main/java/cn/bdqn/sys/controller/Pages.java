@@ -12,20 +12,25 @@ final class Pages {
 
     static String listing(String section, IPage<?> page, Map<String, ?> filters, Model model,
                           HttpServletRequest request, HttpServletResponse response) {
+        return listing(section, section, page, filters, model, request, response);
+    }
+
+    static String listing(String section, String route, IPage<?> page, Map<String, ?> filters, Model model,
+                          HttpServletRequest request, HttpServletResponse response) {
         response.setHeader("Vary", "HX-Request, HX-History-Restore-Request");
         response.setHeader("Cache-Control", "no-store");
         model.addAttribute("page", page);
         model.addAttribute("previous", page.getCurrent() > 1
-            ? url(request, section, Math.min(page.getCurrent() - 1, Math.max(1, page.getPages())), page.getSize(), filters) : null);
+            ? url(request, route, Math.min(page.getCurrent() - 1, Math.max(1, page.getPages())), page.getSize(), filters) : null);
         model.addAttribute("next", page.getCurrent() < page.getPages()
-            ? url(request, section, page.getCurrent() + 1, page.getSize(), filters) : null);
+            ? url(request, route, page.getCurrent() + 1, page.getSize(), filters) : null);
         boolean fragment = "true".equals(request.getHeader("HX-Request"))
             && !"true".equals(request.getHeader("HX-History-Restore-Request"));
         return fragment ? section + "/results :: results" : section + "/index";
     }
 
     private static String url(HttpServletRequest req, String section, long current, long size, Map<String, ?> filters) {
-        var builder = UriComponentsBuilder.fromPath(req.getContextPath()).pathSegment(section)
+        var builder = UriComponentsBuilder.fromPath(req.getContextPath()).path("/" + section)
             .queryParam("current", current).queryParam("size", size);
         var variables = new java.util.HashMap<String, Object>();
         filters.forEach((key, value) -> {

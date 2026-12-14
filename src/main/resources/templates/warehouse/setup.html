@@ -1,0 +1,7 @@
+<!doctype html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: pageHead('仓库管理')}"></head><body>
+<header th:replace="~{fragments/layout :: siteNavigation('warehouse')}"></header>
+<main class="container py-4"><p class="eyebrow">库存管理</p><h1>仓库管理</h1>
+  <div class="alert alert-warning mt-3">仓库模块尚未初始化。请让数据库管理员执行 <code th:text="${migration}"></code>，然后刷新页面。现有订单与账号不受影响。</div>
+  <a class="btn btn-outline-primary" th:href="@{/}">返回工作台</a>
+</main></body></html>

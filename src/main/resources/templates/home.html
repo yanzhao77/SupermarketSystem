@@ -6,9 +6,11 @@
   <div class="module-list">
     <a th:if="${canManageUsers}" th:href="@{/users}"><i class="bi bi-people" aria-hidden="true"></i><strong>用户管理</strong><span>管理用户、角色和账号密码</span></a>
     <th:block th:if="${canManageOperations}">
+      <a th:href="@{/warehouse}"><i class="bi bi-box-seam" aria-hidden="true"></i><strong>仓库管理</strong><span>查看库存、登记出入库</span></a>
       <a th:href="@{/providers}"><i class="bi bi-truck" aria-hidden="true"></i><strong>供应商管理</strong><span>维护供应商和联系信息</span></a>
       <a th:href="@{/bills}"><i class="bi bi-receipt" aria-hidden="true"></i><strong>订单管理</strong><span>查看订单与支付状态</span></a>
     </th:block>
     <a th:href="@{/account/password}"><i class="bi bi-key" aria-hidden="true"></i><strong>账户设置</strong><span>修改当前账号的密码</span></a>
   </div>
+  <th:block th:if="${dashboard != null}"><section th:replace="~{dashboard/summary :: board}"></section></th:block>
 </main></body></html>

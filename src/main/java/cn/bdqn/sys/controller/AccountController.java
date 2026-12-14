@@ -1,6 +1,7 @@
 package cn.bdqn.sys.controller;
 
 import cn.bdqn.security.AccountPrincipal;
+import cn.bdqn.warehouse.OperationsDashboard;
 import cn.bdqn.sys.dto.Forms.PasswordForm;
 import cn.bdqn.sys.service.BusinessException;
 import cn.bdqn.sys.service.UserService;
@@ -20,9 +21,14 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AccountController {
     private final UserService users;
+    private final OperationsDashboard dashboard;
 
     @GetMapping("/login") String login() { return "auth/login"; }
-    @GetMapping("/") String home() { return "home"; }
+    @GetMapping("/")
+    String home(@AuthenticationPrincipal AccountPrincipal actor, Model model) {
+        if (Navigation.managesOperations(actor)) model.addAttribute("dashboard", dashboard.summarize());
+        return "home";
+    }
 
     @GetMapping("/account/password")
     String password(Model model) {

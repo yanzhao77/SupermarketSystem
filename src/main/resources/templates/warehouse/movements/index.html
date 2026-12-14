@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: pageHead('出入库流水')}"></head><body hx-history="false">
+<header th:replace="~{fragments/layout :: siteNavigation('warehouse')}"></header>
+<main class="container py-4">
+  <div class="page-heading"><div><p class="eyebrow">库存管理</p><h1>出入库流水</h1></div><a class="btn btn-primary" th:href="@{/warehouse/movements/new}">登记出入库</a></div>
+  <div th:replace="~{warehouse/common :: tabs('movements')}"></div>
+  <div th:replace="~{fragments/layout :: notices}"></div>
+  <form class="filters" method="get" th:action="@{/warehouse/movements}" th:attr="hx-get=@{/warehouse/movements}" hx-target="#results" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#loading" hx-sync="closest main:replace">
+    <label>编码或商品名称<input type="search" class="form-control" name="q" maxlength="100" th:value="${q}"></label>
+    <label>仓库<select name="warehouseId" class="form-select"><option value="">全部仓库</option><option th:each="w : ${warehouses}" th:value="${w.id}" th:text="${w.name}" th:selected="${w.id == warehouseId}"></option></select></label>
+    <label>类型<select name="direction" class="form-select"><option value="">全部类型</option><option value="IN" th:selected="${direction?.name() == 'IN'}">入库</option><option value="OUT" th:selected="${direction?.name() == 'OUT'}">出库</option></select></label>
+    <input type="hidden" name="size" th:value="${page.size}"><button class="btn btn-outline-primary">查询</button><span id="loading" class="htmx-indicator" role="status">查询中…</span>
+  </form>
+  <p class="alert alert-warning" data-request-error role="alert" hidden>请求未完成，请重试。</p>
+  <section th:replace="~{warehouse/movements/results :: results}"></section>
+</main></body></html>
