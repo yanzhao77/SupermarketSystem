@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: pageHead('供应商资料')}"></head><body>
+<header th:replace="~{fragments/layout :: siteNavigation('providers')}"></header>
+<main class="container py-4">
+  <h1 class="mb-3" th:text="${id == null ? '新增供应商' : '编辑供应商'}"></h1>
+  <form class="editor" method="post" th:action="${id == null} ? @{/providers} : @{/providers/{id}(id=${id})}" th:object="${form}">
+    <div th:replace="~{fragments/layout :: errors}"></div>
+    <div class="row">
+      <div class="col-sm-6"><label class="form-label" for="proCode">供应商编码</label><input class="form-control" th:field="*{proCode}" maxlength="20" required></div>
+      <div class="col-sm-6"><label class="form-label" for="proName">供应商名称</label><input class="form-control" th:field="*{proName}" maxlength="20" required></div>
+      <div class="col-sm-6"><label class="form-label" for="proContact">联系人</label><input class="form-control" th:field="*{proContact}" maxlength="20"></div>
+      <div class="col-sm-6"><label class="form-label" for="proPhone">联系电话</label><input class="form-control" type="tel" th:field="*{proPhone}" maxlength="20"></div>
+      <div class="col-sm-6"><label class="form-label" for="proFax">传真</label><input class="form-control" th:field="*{proFax}" maxlength="20"></div>
+      <div class="col-12"><label class="form-label" for="proAddress">地址</label><input class="form-control" th:field="*{proAddress}" maxlength="50"></div>
+      <div class="col-12"><label class="form-label" for="proDesc">说明</label><textarea class="form-control" th:field="*{proDesc}" maxlength="50" rows="2"></textarea></div>
+    </div>
+    <button class="btn btn-primary">保存</button> <a class="btn btn-outline-secondary" th:href="@{/providers}">取消</a>
+  </form>
+</main></body></html>

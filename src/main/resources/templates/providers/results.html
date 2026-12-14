@@ -1,0 +1,12 @@
+<section th:fragment="results" id="results" class="results" aria-label="供应商查询结果">
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th scope="col">编码</th><th scope="col">名称</th><th scope="col">联系人</th><th scope="col">电话</th><th scope="col">地址</th><th scope="col">操作</th></tr></thead>
+    <tbody><tr th:if="${page.records.empty}"><td colspan="6" class="empty-state">没有符合条件的供应商</td></tr>
+    <tr th:each="row : ${page.records}">
+      <td th:text="${row.proCode}"></td><td th:text="${row.proName}"></td><td th:text="${row.proContact}"></td><td th:text="${row.proPhone}"></td><td th:text="${row.proAddress}"></td>
+      <td class="actions"><a class="btn btn-sm btn-outline-primary" th:href="@{/providers/{id}/edit(id=${row.id})}">编辑</a>
+        <form class="d-inline" method="post" th:action="@{/providers/{id}/delete(id=${row.id})}" data-confirm="确定删除该供应商？"><button class="btn btn-sm btn-outline-danger">删除</button></form></td>
+    </tr></tbody>
+  </table></div>
+  <nav th:replace="~{fragments/layout :: pagination}"></nav>
+</section>

@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: pageHead('用户管理')}"></head><body hx-history="false">
+<header th:replace="~{fragments/layout :: siteNavigation('users')}"></header>
+<main class="container py-4">
+  <div class="page-heading"><div><p class="eyebrow">系统设置</p><h1>用户管理</h1></div><a class="btn btn-primary" th:href="@{/users/new}">新增用户</a></div>
+  <div th:replace="~{fragments/layout :: notices}"></div>
+  <form class="filters" method="get" th:action="@{/users}" th:attr="hx-get=@{/users}" hx-target="#results" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#loading" hx-sync="closest main:replace">
+    <label>用户名<input type="search" class="form-control" name="userName" maxlength="100" th:value="${userName}"></label>
+    <label>角色<select name="userRole" class="form-select"><option value="0">全部角色</option><option th:each="role : ${roles}" th:value="${role.id}" th:text="${role.roleName}" th:selected="${role.id == userRole}"></option></select></label>
+    <input type="hidden" name="size" th:value="${page.size}"><button class="btn btn-outline-primary">查询</button>
+    <span id="loading" class="htmx-indicator" role="status">查询中…</span>
+  </form>
+  <p class="alert alert-warning" data-request-error role="alert" hidden>请求未完成。请检查查询条件或重试。</p>
+  <section th:replace="~{users/results :: results}"></section>
+</main></body></html>

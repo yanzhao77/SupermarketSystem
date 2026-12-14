@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: pageHead('登录')}"></head><body class="login-page">
+<main class="login-card">
+  <div class="login-mark"><i class="bi bi-shop" aria-hidden="true"></i></div>
+  <p class="eyebrow">超市管理系统</p><h1>登录工作台</h1><p class="text-secondary mb-4">使用管理员分配的账号登录。</p>
+  <p th:if="${param.error}" class="alert alert-danger" role="alert">账号或密码不正确，或账号尚未启用。</p>
+  <p th:if="${param.logout}" class="alert alert-success" role="status">已安全退出。</p>
+  <p th:if="${param.expired}" class="alert alert-warning" role="status">会话已失效，请重新登录。</p>
+  <p th:if="${param.passwordChanged}" class="alert alert-success" role="status">密码已修改，请使用新密码登录。</p>
+  <form method="post" th:action="@{/login}">
+    <label for="username" class="form-label">账号</label>
+    <input id="username" name="username" class="form-control mb-3" autocomplete="username" maxlength="15" required autofocus>
+    <label for="password" class="form-label">密码</label>
+    <input id="password" name="password" class="form-control mb-4" type="password" autocomplete="current-password" required>
+    <button class="btn btn-primary w-100" type="submit">登录</button>
+  </form>
+</main></body></html>

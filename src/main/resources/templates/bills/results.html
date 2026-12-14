@@ -1,0 +1,15 @@
+<section th:fragment="results" id="results" class="results" aria-label="订单查询结果">
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th scope="col">编号</th><th scope="col">商品</th><th scope="col">数量</th><th scope="col">总额（元）</th><th scope="col">供应商</th><th scope="col">支付</th><th scope="col">操作</th></tr></thead>
+    <tbody><tr th:if="${page.records.empty}"><td colspan="7" class="empty-state">没有符合条件的订单</td></tr>
+    <tr th:each="row : ${page.records}">
+      <td th:text="${row.billCode}"></td><td th:text="${row.productName}"></td>
+      <td th:text="${row.productCount} + ' ' + ${row.productUnit}"></td><td th:text="${row.totalPrice}"></td>
+      <td th:text="${row.providerName ?: '—'}"></td>
+      <td><span class="payment" th:classappend="${row.isPayment == 2 ? 'paid' : ''}" th:text="${row.isPayment == 2 ? '已支付' : row.isPayment == 1 ? '未支付' : '未知'}"></span></td>
+      <td class="actions"><a class="btn btn-sm btn-outline-primary" th:href="@{/bills/{id}/edit(id=${row.id})}">编辑</a>
+        <form class="d-inline" method="post" th:action="@{/bills/{id}/delete(id=${row.id})}" data-confirm="确定删除该订单？"><button class="btn btn-sm btn-outline-danger">删除</button></form></td>
+    </tr></tbody>
+  </table></div>
+  <nav th:replace="~{fragments/layout :: pagination}"></nav>
+</section>

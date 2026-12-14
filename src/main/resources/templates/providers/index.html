@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: pageHead('供应商管理')}"></head><body hx-history="false">
+<header th:replace="~{fragments/layout :: siteNavigation('providers')}"></header>
+<main class="container py-4">
+  <div class="page-heading"><div><p class="eyebrow">采购管理</p><h1>供应商管理</h1></div><a class="btn btn-primary" th:href="@{/providers/new}">新增供应商</a></div>
+  <div th:replace="~{fragments/layout :: notices}"></div>
+  <form class="filters" method="get" th:action="@{/providers}" th:attr="hx-get=@{/providers}" hx-target="#results" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#loading" hx-sync="closest main:replace">
+    <label>供应商名称<input class="form-control" name="q" type="search" maxlength="100" th:value="${q}"></label>
+    <input type="hidden" name="size" th:value="${page.size}"><button class="btn btn-outline-primary">查询</button><span id="loading" class="htmx-indicator" role="status">查询中…</span>
+  </form>
+  <p class="alert alert-warning" data-request-error role="alert" hidden>请求未完成。请重试。</p>
+  <section th:replace="~{providers/results :: results}"></section>
+</main></body></html>
