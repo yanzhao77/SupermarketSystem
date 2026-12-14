@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: pageHead('仓库管理')}"></head><body hx-history="false">
+<header th:replace="~{fragments/layout :: siteNavigation('warehouse')}"></header>
+<main class="container py-4">
+  <div class="page-heading"><div><p class="eyebrow">库存管理</p><h1>仓库管理</h1></div>
+    <div class="d-flex flex-wrap gap-2"><a class="btn btn-outline-primary" th:href="@{/warehouse/movements/new(direction='OUT')}">登记出库</a>
+    <a class="btn btn-primary" th:href="@{/warehouse/movements/new}">登记入库</a></div></div>
+  <div th:replace="~{warehouse/common :: tabs('stock')}"></div>
+  <div th:replace="~{fragments/layout :: notices}"></div>
+  <form class="filters" method="get" th:action="@{/warehouse}" th:attr="hx-get=@{/warehouse}" hx-target="#results" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#loading" hx-sync="closest main:replace">
+    <label>编码或商品名称<input type="search" class="form-control" name="q" maxlength="100" th:value="${q}"></label>
+    <label>仓库<select name="warehouseId" class="form-select"><option value="">全部仓库</option><option th:each="w : ${warehouses}" th:value="${w.id}" th:text="${w.name}" th:selected="${w.id == warehouseId}"></option></select></label>
+    <label class="form-check inventory-check"><input class="form-check-input" type="checkbox" name="low" value="true" th:checked="${low}"> 仅低库存</label>
+    <input type="hidden" name="size" th:value="${page.size}"><button class="btn btn-outline-primary">查询</button><span id="loading" class="htmx-indicator" role="status">查询中…</span>
+  </form>
+  <p class="alert alert-warning" data-request-error role="alert" hidden>请求未完成，请重试。</p>
+  <section th:replace="~{warehouse/results :: results}"></section>
+</main></body></html>

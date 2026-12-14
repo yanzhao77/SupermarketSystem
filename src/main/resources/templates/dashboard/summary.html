@@ -1,0 +1,48 @@
+<section th:fragment="board" class="operations-board" aria-labelledby="dashboard-title">
+  <div class="board-heading">
+    <div><p class="eyebrow">经营数据</p><h2 id="dashboard-title">经营与库存看板</h2></div>
+    <span class="board-source"><i class="bi bi-database" aria-hidden="true"></i> MySQL · 页面打开时汇总</span>
+  </div>
+  <dl class="board-metrics">
+    <div class="board-metric"><dt>采购订单</dt><dd th:text="${dashboard.orders}"></dd><small th:text="${'其中 ' + dashboard.unpaid + ' 单未支付'}"></small></div>
+    <div class="board-metric"><dt>订单总额</dt><dd th:text="${'¥' + #numbers.formatDecimal(dashboard.orderValue, 1, 'COMMA', 2, 'POINT')}"></dd><small>累计订单金额，含未支付</small></div>
+    <div class="board-metric"><dt>供应商</dt><dd th:text="${dashboard.suppliers}"></dd><small>已登记的供应商</small></div>
+    <div class="board-metric" th:if="${dashboard.warehouseReady}"><dt>低库存</dt><dd th:text="${dashboard.lowStock}"></dd><a th:href="@{/warehouse(low=true)}">查看预警明细 <span aria-hidden="true">→</span></a></div>
+    <div class="board-metric" th:unless="${dashboard.warehouseReady}"><dt>低库存</dt><dd>—</dd><a th:href="@{/warehouse}">查看仓库初始化说明</a></div>
+  </dl>
+  <div class="board-detail">
+    <article class="board-panel" aria-labelledby="trend-title">
+      <h3 id="trend-title">近 7 日采购订单量</h3>
+      <p class="board-muted"><span th:text="${dashboard.trend.start}"></span> 至 <span th:text="${dashboard.trend.end}"></span>（UTC） · 按订单创建日期，单位：单</p>
+      <p th:unless="${dashboard.trend.hasOrders}" class="board-muted small">这段时间没有订单；历史订单仍计入上方累计指标。</p>
+      <div class="order-chart">
+        <div class="chart-axis" aria-hidden="true"><span th:text="${dashboard.trend.max}"></span><span>0</span></div>
+        <div class="order-bars">
+          <div class="order-bar" th:each="day : ${dashboard.trend.days}" tabindex="0" th:attr="aria-label=${day.date.toString() + ': ' + day.count + ' 单'}">
+            <div class="order-plot"><div class="order-track" aria-hidden="true">
+              <span th:if="${day.count > 0}" class="order-fill" th:style="|height:${dashboard.trend.barHeight(day.count)}|"></span>
+              <span th:if="${day.count == 0}" class="order-zero"></span>
+            </div><span class="order-tip" aria-hidden="true" th:text="${#temporals.format(day.date,'MM-dd') + ' · ' + day.count + ' 单'}"></span></div>
+            <small aria-hidden="true" th:text="${#temporals.format(day.date,'MM-dd')}"></small>
+          </div>
+        </div>
+      </div>
+      <details class="chart-table"><summary>查看每日数据表</summary>
+        <table class="table table-sm mb-0"><thead><tr><th scope="col">日期（UTC）</th><th scope="col">订单（单）</th></tr></thead>
+          <tbody><tr th:each="day : ${dashboard.trend.days}"><td th:text="${day.date}"></td><td th:text="${day.count}"></td></tr></tbody>
+        </table>
+      </details>
+    </article>
+    <aside class="board-panel board-inventory" aria-labelledby="inventory-title">
+      <h3 id="inventory-title">仓库概况</h3>
+      <th:block th:if="${dashboard.warehouseReady}">
+        <p class="board-muted">库存按仓库和商品分别管理。</p>
+        <dl><div><dt>仓库</dt><dd th:text="${dashboard.warehouses}"></dd></div><div><dt>商品档案</dt><dd th:text="${dashboard.products}"></dd></div>
+          <div><dt><i class="bi bi-exclamation-circle" aria-hidden="true"></i> 低库存组合</dt><dd th:text="${dashboard.lowStock}"></dd></div></dl>
+        <p class="board-muted small">低库存按「仓库 × 商品」计数，包含已登记且库存等于阈值的记录。</p>
+        <a class="btn btn-outline-primary" th:href="@{/warehouse}">打开仓库管理</a>
+      </th:block>
+      <th:block th:unless="${dashboard.warehouseReady}"><p class="board-muted">数据库尚未初始化仓库模块。现有采购数据仍可正常查看。</p><a class="btn btn-outline-primary" th:href="@{/warehouse}">查看初始化说明</a></th:block>
+    </aside>
+  </div>
+</section>

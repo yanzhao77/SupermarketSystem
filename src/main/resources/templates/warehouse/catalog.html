@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: pageHead('仓库与商品档案')}"></head><body>
+<header th:replace="~{fragments/layout :: siteNavigation('warehouse')}"></header>
+<main class="container py-4">
+  <p class="eyebrow">库存管理</p><h1 class="mb-3">仓库与商品档案</h1>
+  <div th:replace="~{warehouse/common :: tabs('catalog')}"></div>
+  <div th:replace="~{fragments/layout :: notices}"></div>
+  <div class="warehouse-catalog">
+    <section class="editor">
+      <h2 class="h5" th:text="${editWarehouse == null ? '新增仓库' : '编辑仓库'}"></h2>
+      <form method="post" th:action="@{/warehouse/locations}" th:object="${warehouseForm}">
+        <div th:replace="~{fragments/layout :: errors}"></div>
+        <input th:if="${editWarehouse != null}" type="hidden" name="id" th:value="${editWarehouse}">
+        <label class="d-block">仓库编码<input class="form-control" th:field="*{code}" maxlength="30" required></label>
+        <label class="d-block">仓库名称<input class="form-control" th:field="*{name}" maxlength="80" required></label>
+        <label class="d-block">位置<input class="form-control" th:field="*{location}" maxlength="150"></label>
+        <button class="btn btn-primary">保存仓库</button> <a th:if="${editWarehouse != null}" class="btn btn-outline-secondary" th:href="@{/warehouse/catalog}">取消</a>
+      </form>
+      <div class="table-responsive mt-3"><table class="table align-middle mb-0" aria-label="仓库档案列表">
+        <thead><tr><th>编码</th><th>名称 / 位置</th><th>操作</th></tr></thead><tbody>
+        <tr th:if="${warehouses.empty}"><td colspan="3" class="empty-state">暂无仓库</td></tr>
+        <tr th:each="w : ${warehouses}"><td th:text="${w.code}"></td><td><strong th:text="${w.name}"></strong><small class="d-block text-secondary" th:text="${w.location}"></small></td>
+          <td><a th:href="@{/warehouse/catalog(editWarehouse=${w.id})}">编辑仓库</a></td></tr></tbody>
+      </table></div>
+    </section>
+    <section class="editor">
+      <h2 class="h5" th:text="${editProduct == null ? '新增商品' : '编辑商品'}"></h2>
+      <form method="post" th:action="@{/warehouse/products}" th:object="${productForm}">
+        <div th:replace="~{fragments/layout :: errors}"></div>
+        <input th:if="${editProduct != null}" type="hidden" name="id" th:value="${editProduct}">
+        <label class="d-block">商品编码（SKU）<input id="productCode" class="form-control" th:field="*{code}" maxlength="30" required></label>
+        <label class="d-block">商品名称<input id="productName" class="form-control" th:field="*{name}" maxlength="80" required></label>
+        <div class="row g-3"><label class="col-sm-5">计量单位<input class="form-control" th:field="*{unit}" maxlength="16" required></label>
+        <label class="col-sm-7">预警阈值<input class="form-control" type="number" min="0" step="0.001" th:field="*{threshold}" required></label></div>
+        <p class="text-secondary small">库存小于或等于阈值时标为低库存。已有流水的商品不可改计量单位。</p>
+        <button class="btn btn-primary">保存商品</button> <a th:if="${editProduct != null}" class="btn btn-outline-secondary" th:href="@{/warehouse/catalog}">取消</a>
+      </form>
+      <div class="table-responsive mt-3"><table class="table align-middle mb-0" aria-label="商品档案列表">
+        <thead><tr><th>SKU</th><th>商品</th><th>预警阈值</th><th>操作</th></tr></thead><tbody>
+        <tr th:if="${products.empty}"><td colspan="4" class="empty-state">暂无商品</td></tr>
+        <tr th:each="p : ${products}"><td th:text="${p.code}"></td><td th:text="${p.name}"></td>
+          <td th:text="${p.threshold.stripTrailingZeros().toPlainString() + ' ' + p.unit}"></td><td><a th:href="@{/warehouse/catalog(editProduct=${p.id})}">编辑商品</a></td></tr></tbody>
+      </table></div>
+    </section>
+  </div>
+</main></body></html>

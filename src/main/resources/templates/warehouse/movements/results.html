@@ -1,0 +1,16 @@
+<section th:fragment="results" id="results" class="results" aria-label="库存流水查询结果">
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th scope="col">登记时间 (UTC)</th><th scope="col">仓库</th><th scope="col">商品</th><th scope="col">类型</th><th scope="col">数量</th><th scope="col">库存结余</th><th scope="col">操作人</th><th scope="col">备注</th></tr></thead>
+    <tbody><tr th:if="${page.records.empty}"><td colspan="8" class="empty-state">暂无匹配流水。</td></tr>
+      <tr th:each="row : ${page.records}">
+        <td th:text="${#temporals.format(row.occurredAt,'yyyy-MM-dd HH:mm:ss')}"></td><td th:text="${row.warehouseName}"></td>
+        <td><span th:text="${row.productName}"></span> <small class="text-secondary" th:text="${row.sku}"></small></td>
+        <td th:text="${row.direction.name() == 'IN' ? '入库' : '出库'}"></td>
+        <td th:text="${row.quantity.stripTrailingZeros().toPlainString() + ' ' + row.unit}"></td>
+        <td th:text="${row.balanceAfter.stripTrailingZeros().toPlainString() + ' ' + row.unit}"></td>
+        <td th:text="${row.actorCode}"></td><td th:text="${row.note}"></td>
+      </tr>
+    </tbody>
+  </table></div>
+  <nav th:replace="~{fragments/layout :: pagination}"></nav>
+</section>

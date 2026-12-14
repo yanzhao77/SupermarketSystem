@@ -32,7 +32,7 @@ public class SecurityConfig {
                 .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
                 .requestMatchers("/users", "/users/**", "/queryuser", "/sys/userrole/FuzzySearchUser")
                     .hasAuthority("SMBMS_ADMIN")
-                .requestMatchers("/bills", "/bills/**", "/providers", "/providers/**")
+                .requestMatchers("/bills", "/bills/**", "/providers", "/providers/**", "/warehouse", "/warehouse/**")
                     .hasAnyAuthority("SMBMS_ADMIN", "SMBMS_MANAGER")
                 .anyRequest().authenticated())
             .addFilterBefore(new OncePerRequestFilter() {

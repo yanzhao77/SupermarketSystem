@@ -40,3 +40,52 @@ h1 { font-size:clamp(1.7rem,4vw,2.35rem); font-weight:740; }
 .btn-outline-primary { --bs-btn-color:var(--brand); --bs-btn-border-color:var(--brand); --bs-btn-hover-bg:var(--brand); --bs-btn-hover-border-color:var(--brand); }
 .htmx-indicator { visibility:hidden; }
 .htmx-request.htmx-indicator,.htmx-request .htmx-indicator { visibility:visible; }
+
+/* Warehouse navigation, forms and alerts */
+.warehouse-tabs { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1rem; border-bottom:1px solid var(--line); margin:0 0 1rem; }
+.warehouse-tabs a { padding:.6rem .3rem; color:var(--muted); text-decoration:none; border-bottom:2px solid transparent; }
+.warehouse-tabs a[aria-current="page"] { border-color:var(--brand); color:var(--brand); font-weight:700; }
+.warehouse-catalog { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; align-items:start; }
+.filters .inventory-check { display:flex; align-items:center; gap:.5rem; padding:0 0 .5rem; margin:0; }
+.filters .inventory-check input { min-width:auto; width:1em; margin:0; }
+@media (max-width:767px) { .warehouse-catalog { grid-template-columns:minmax(0,1fr); } }
+
+/* SSR dashboard: single order-count series, with a zero baseline. */
+.operations-board { --board-panel:#fff; --board-ink:#142c2a; --board-muted:#526d64; --board-rule:#d9e6e2; --board-bar:#007f66;
+  margin-top:2.25rem; padding-top:1.65rem; border-top:1px solid var(--line); }
+.board-heading { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:.5rem; margin-bottom:1rem; }
+.board-heading h2 { font-size:clamp(1.3rem,3vw,1.75rem); font-weight:740; margin:0; }
+.board-source,.board-muted,.board-metric small,.chart-axis,.order-bar small { color:var(--board-muted); }
+.board-source { font-size:.84rem; }
+.board-metrics,.board-detail { display:grid; gap:.8rem; }
+.board-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.board-detail { grid-template-columns:minmax(0,2fr) minmax(0,1fr); align-items:start; }
+.board-panel,.board-metric { color:var(--board-ink); background:var(--board-panel); border:1px solid var(--board-rule); border-radius:.85rem; padding:1rem; min-width:0; }
+.board-metric dt,.board-inventory dt { color:var(--board-muted); font-weight:550; }
+.board-metric dd { font-size:clamp(1.15rem,2.7vw,2rem); line-height:1.2; margin:.25rem 0; font-weight:730; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.board-metric a { font-size:.86rem; color:var(--board-ink); }
+.board-panel h3 { font-size:1.05rem; font-weight:720; margin:0 0 .25rem; }
+.board-inventory dl div { display:flex; justify-content:space-between; gap:.5rem; padding:.45rem 0; border-bottom:1px solid var(--board-rule); }
+.board-inventory dd { margin:0; font-weight:700; }
+.order-chart { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.45rem; margin:.8rem 0; }
+.chart-axis { display:flex; flex-direction:column; align-items:end; justify-content:space-between; height:8rem; font-size:.72rem; }
+.order-bars { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); min-width:0; }
+.order-bar { min-width:0; text-align:center; position:relative; }
+.order-bar small { display:block; margin-top:.2rem; font-variant-numeric:tabular-nums; font-size:clamp(.57rem,1.65vw,.78rem); white-space:nowrap; }
+.order-plot { display:grid; place-items:center; height:8rem; border-top:1px dashed var(--board-rule); border-bottom:1px solid var(--board-rule); }
+.order-track { position:relative; width:min(45%,1.45rem); height:100%; display:flex; align-items:flex-end; justify-content:center; }
+.order-fill { position:absolute; bottom:0; left:0; width:100%; background:var(--board-bar); border-radius:4px 4px 0 0; pointer-events:none; }
+.order-zero { width:.5rem; height:2px; background:var(--board-muted); }
+.order-tip { display:none; position:absolute; z-index:2; top:0; left:50%; transform:translateX(-50%); white-space:nowrap; padding:.25rem .4rem; border-radius:.3rem; background:var(--board-ink); color:var(--board-panel); font-size:.73rem; }
+.order-bar:first-child .order-tip { left:0; transform:none; }
+.order-bar:last-child .order-tip { left:auto; right:0; transform:none; }
+.order-bar:hover .order-tip,.order-bar:focus .order-tip { display:block; }
+.chart-table summary { cursor:pointer; color:var(--board-ink); margin:.25rem 0; }
+.chart-table .table { --bs-table-bg:var(--board-panel); --bs-table-color:var(--board-ink); --bs-table-border-color:var(--board-rule); }
+.chart-table .table thead th { background:var(--board-panel); }
+@media (max-width:991px) { .board-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:767px) { .board-detail { grid-template-columns:minmax(0,1fr); } }
+@media (prefers-color-scheme:dark) { .operations-board { --board-panel:#182924; --board-ink:#e3f0e9; --board-muted:#b1c8be; --board-rule:#3c554a; --board-bar:#2baf88; }
+  .board-source { color:var(--muted); } .board-inventory .btn { color:var(--board-ink); border-color:var(--board-bar); } }
+@media print { .order-fill { background:repeating-linear-gradient(135deg,#000 0 1px,#fff 1px 4px); print-color-adjust:exact; } }
+@media (forced-colors:active) { .order-fill { background:CanvasText; border:1px solid CanvasText; forced-color-adjust:none; } .order-plot { border-color:CanvasText; } }

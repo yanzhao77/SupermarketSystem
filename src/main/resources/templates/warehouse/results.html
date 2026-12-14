@@ -1,0 +1,14 @@
+<section th:fragment="results" id="results" class="results" aria-label="库存查询结果">
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th scope="col">仓库</th><th scope="col">商品编码</th><th scope="col">商品名称</th><th scope="col">现有库存</th><th scope="col">预警阈值</th><th scope="col">状态</th></tr></thead>
+    <tbody><tr th:if="${page.records.empty}"><td colspan="6" class="empty-state">暂无匹配库存。新商品请先创建档案，再登记入库。</td></tr>
+    <tr th:each="row : ${page.records}">
+      <td th:text="${row.warehouseName}"></td><td th:text="${row.sku}"></td><td th:text="${row.productName}"></td>
+      <td th:text="${row.quantity.stripTrailingZeros().toPlainString() + ' ' + row.unit}"></td>
+      <td th:text="${row.threshold.stripTrailingZeros().toPlainString() + ' ' + row.unit}"></td>
+      <td><span th:if="${row.low}" class="payment"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> 低库存</span>
+          <span th:unless="${row.low}" class="payment paid"><i class="bi bi-check-circle" aria-hidden="true"></i> 正常</span></td>
+    </tr></tbody>
+  </table></div>
+  <nav th:replace="~{fragments/layout :: pagination}"></nav>
+</section>

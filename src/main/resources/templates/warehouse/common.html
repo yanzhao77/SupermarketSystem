@@ -1,0 +1,5 @@
+<div th:fragment="tabs(active)" class="warehouse-tabs" aria-label="仓库模块">
+  <a th:href="@{/warehouse}" th:attr="aria-current=${active == 'stock' ? 'page' : null}">库存明细</a>
+  <a th:href="@{/warehouse/movements}" th:attr="aria-current=${active == 'movements' ? 'page' : null}">出入库流水</a>
+  <a th:href="@{/warehouse/catalog}" th:attr="aria-current=${active == 'catalog' ? 'page' : null}">仓库与商品档案</a>
+</div>

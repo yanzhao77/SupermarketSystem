@@ -18,6 +18,7 @@
     <nav aria-label="主导航" class="site-nav">
       <a th:if="${canManageUsers}" th:href="@{/users}" th:attr="aria-current=${active == 'users' ? 'page' : null}">用户</a>
       <a th:if="${canManageOperations}" th:href="@{/providers}" th:attr="aria-current=${active == 'providers' ? 'page' : null}">供应商</a>
+      <a th:if="${canManageOperations}" th:href="@{/warehouse}" th:attr="aria-current=${active == 'warehouse' ? 'page' : null}">仓库</a>
       <a th:if="${canManageOperations}" th:href="@{/bills}" th:attr="aria-current=${active == 'bills' ? 'page' : null}">订单</a>
       <a th:href="@{/account/password}" th:attr="aria-current=${active == 'account' ? 'page' : null}">改密</a>
       <form method="post" th:action="@{/logout}"><button class="btn btn-sm btn-outline-secondary">退出</button></form>

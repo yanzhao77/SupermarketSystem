@@ -192,7 +192,7 @@ src/main/
 
 1. **认证与授权**：使用 Spring Security 表单登录，公开登录页及必要静态资源，其他路由默认受保护。第一期用户管理仅向管理员开放，其他角色默认拒绝，后续逐模块明确授权。普通请求和 HTMX 请求执行相同检查，隐藏按钮不能代替后端授权。
 2. **会话和写操作**：认证成功后轮换会话 ID，只保存必要身份信息。使用 POST 修改数据，保留 CSRF；普通表单使用 Thymeleaf 与 Security 集成生成的令牌，HTMX 写请求随表单提交令牌或在同源请求头附加令牌。未授权返回 403。关闭生产 Mapper DEBUG，日志不输出口令和完整个人资料。
-3. **密码迁移**：`smbms_db.sql:117` 的 `userPassword varchar(15)` 无法容纳安全哈希。先备份，在隔离库演练新增 `password_hash varchar(255)`，用 `PasswordEncoder` 完成一次性受控转换或强制重置。核验所有启用账号均已迁移后切换认证，不保留明文登录回退。清除旧值，后续再删除旧列。更新新库初始化流程，取消固定公开密码。
+3. **密码迁移**：`db/migrations/smbms_db.sql:117` 的 `userPassword varchar(15)` 无法容纳安全哈希。先备份，在隔离库演练新增 `password_hash varchar(255)`，用 `PasswordEncoder` 完成一次性受控转换或强制重置。核验所有启用账号均已迁移后切换认证，不保留明文登录回退。清除旧值，后续再删除旧列。更新新库初始化流程，取消固定公开密码。
 4. **数据保护**：保留 `smbms` 和 `${SMBMS_DB_PASSWORD}` 环境变量，应用不使用 root。当前本机端口 `127.0.0.1:3307`。项目目录移动后，旧容器曾绑定旧路径的 SQL；维护前确认实际挂载及数据卷 `supermarket-system_mysql-data`。禁止用 `docker compose down -v` 或重放含 `DROP TABLE` 的初始化脚本执行升级。
 
 ## 7. 实施顺序与完成条件
