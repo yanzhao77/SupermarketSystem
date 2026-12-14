@@ -1,0 +1,6 @@
+<!doctype html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: pageHead('请求未完成')}"></head><body class="login-page">
+<main class="login-card"><p class="eyebrow" th:text="${status}"></p><h1>请求未完成</h1>
+  <p th:switch="${status}" class="text-secondary"><span th:case="400">请检查输入或分页条件。</span><span th:case="403">当前会话无权继续此操作。</span><span th:case="404">页面或记录不存在。</span><span th:case="*">请稍后重试。</span></p>
+  <a class="btn btn-primary" th:href="@{/}">返回首页</a>
+</main></body></html>

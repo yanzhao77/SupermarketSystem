@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: pageHead('订单资料')}"></head><body>
+<header th:replace="~{fragments/layout :: siteNavigation('bills')}"></header>
+<main class="container py-4">
+  <h1 class="mb-3" th:text="${id == null ? '新增订单' : '编辑订单'}"></h1>
+  <form class="editor" method="post" th:action="${id == null} ? @{/bills} : @{/bills/{id}(id=${id})}" th:object="${form}">
+    <div th:replace="~{fragments/layout :: errors}"></div>
+    <div class="row">
+      <div class="col-sm-6"><label class="form-label" for="billCode">订单编号</label><input class="form-control" th:field="*{billCode}" maxlength="20" required></div>
+      <div class="col-sm-6"><label class="form-label" for="productName">商品名称</label><input class="form-control" th:field="*{productName}" maxlength="20" required></div>
+      <div class="col-sm-6"><label class="form-label" for="productCount">数量</label><input type="number" min="0.01" step="0.01" class="form-control" th:field="*{productCount}" required></div>
+      <div class="col-sm-6"><label class="form-label" for="productUnit">单位</label><input class="form-control" th:field="*{productUnit}" maxlength="10" required></div>
+      <div class="col-sm-6"><label class="form-label" for="totalPrice">总额（元）</label><input type="number" min="0" step="0.01" class="form-control" th:field="*{totalPrice}" required></div>
+      <div class="col-sm-6"><label class="form-label" for="isPayment">支付状态</label><select class="form-select" th:field="*{isPayment}" required><option value="1">未支付</option><option value="2">已支付</option></select></div>
+      <div class="col-12"><label class="form-label" for="providerId">供应商</label><select class="form-select" th:field="*{providerId}" required><option value="">请选择</option><option th:each="p : ${providers}" th:value="${p.id}" th:text="${p.proName}"></option></select></div>
+      <div class="col-12"><label class="form-label" for="productDesc">商品说明</label><textarea class="form-control" th:field="*{productDesc}" maxlength="50" rows="2"></textarea></div>
+    </div>
+    <button class="btn btn-primary">保存</button> <a class="btn btn-outline-secondary" th:href="@{/bills}">取消</a>
+  </form>
+</main></body></html>

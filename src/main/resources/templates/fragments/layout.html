@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="pageHead(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"historyCacheSize":0,"allowEval":false,"includeIndicatorStyles":false,"allowScriptTags":false}'>
+  <title th:text="${title} + ' · 超市管理系统'">超市管理系统</title>
+  <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.13.1/font/bootstrap-icons.min.css}">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script defer th:src="@{/webjars/htmx.org/2.0.8/dist/htmx.min.js}"></script>
+  <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body>
+<header th:fragment="siteNavigation(active)" class="site-header">
+  <div class="container nav-inner">
+    <a class="brand" th:href="@{/}"><i class="bi bi-shop" aria-hidden="true"></i> 超市管理系统</a>
+    <nav aria-label="主导航" class="site-nav">
+      <a th:if="${canManageUsers}" th:href="@{/users}" th:attr="aria-current=${active == 'users' ? 'page' : null}">用户</a>
+      <a th:if="${canManageOperations}" th:href="@{/providers}" th:attr="aria-current=${active == 'providers' ? 'page' : null}">供应商</a>
+      <a th:if="${canManageOperations}" th:href="@{/bills}" th:attr="aria-current=${active == 'bills' ? 'page' : null}">订单</a>
+      <a th:href="@{/account/password}" th:attr="aria-current=${active == 'account' ? 'page' : null}">改密</a>
+      <form method="post" th:action="@{/logout}"><button class="btn btn-sm btn-outline-secondary">退出</button></form>
+    </nav>
+  </div>
+</header>
+<div th:fragment="notices">
+  <p th:if="${notice}" class="alert alert-success" role="status" th:text="${notice}"></p>
+  <p th:if="${warning}" class="alert alert-warning" role="alert" th:text="${warning}"></p>
+</div>
+<div th:fragment="errors" class="alert alert-danger" role="alert" th:if="${#fields.hasAnyErrors()}">
+  <p class="mb-1">请检查以下内容：</p><ul class="mb-0"><li th:each="err : ${#fields.detailedErrors()}" th:text="${err.message}"></li></ul>
+</div>
+<nav th:fragment="pagination" aria-label="分页" class="pager">
+  <p class="m-0" aria-live="polite" th:text="${'共 ' + page.total + ' 条 · 第 ' + page.current + ' 页' + (page.pages > 0 ? ' / ' + page.pages : '')}"></p>
+  <div class="d-flex gap-2">
+    <a th:if="${previous}" class="btn btn-outline-secondary btn-sm" th:href="${previous}" th:attr="hx-get=${previous}" hx-target="#results" hx-swap="outerHTML" hx-push-url="true">上一页</a>
+    <a th:if="${next}" class="btn btn-outline-secondary btn-sm" th:href="${next}" th:attr="hx-get=${next}" hx-target="#results" hx-swap="outerHTML" hx-push-url="true">下一页</a>
+  </div>
+</nav>
+</body>
+</html>

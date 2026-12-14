@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.bdqn.sys.mapper.SmbmsUserMapper">
+    <select id="findUsers" resultType="cn.bdqn.sys.dto.UserListRow">
+        SELECT u.id, u.userCode, u.userName, u.gender, u.phone, u.userRole, r.roleName
+        FROM smbms_user u LEFT JOIN smbms_role r ON r.id = u.userRole
+        <where>
+            <if test="name != null and !name.isEmpty()">AND u.userName LIKE CONCAT('%', #{name}, '%')</if>
+            <if test="role != null and role != 0">AND u.userRole = #{role}</if>
+        </where>
+        ORDER BY u.id
+    </select>
+</mapper>

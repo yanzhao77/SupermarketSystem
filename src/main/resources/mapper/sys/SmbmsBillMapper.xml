@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.bdqn.sys.mapper.SmbmsBillMapper">
+    <select id="findBills" resultType="cn.bdqn.sys.dto.BillRow">
+        SELECT b.id, b.billCode, b.productName, b.productCount, b.productUnit, b.totalPrice, b.isPayment, p.proName AS providerName
+        FROM smbms_bill b LEFT JOIN smbms_provider p ON p.id = b.providerId
+        <where>
+            <if test="name != null and !name.isEmpty()">AND b.productName LIKE CONCAT('%', #{name}, '%')</if>
+            <if test="provider != null">AND b.providerId = #{provider}</if>
+            <if test="payment != null">AND b.isPayment = #{payment}</if>
+        </where>
+        ORDER BY b.id
+    </select>
+</mapper>

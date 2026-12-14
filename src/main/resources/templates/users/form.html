@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: pageHead('用户资料')}"></head><body>
+<header th:replace="~{fragments/layout :: siteNavigation('users')}"></header>
+<main class="container py-4">
+  <h1 class="mb-3" th:text="${id == null ? '新增用户' : '编辑用户'}"></h1>
+  <form class="editor" method="post" th:action="${id == null} ? @{/users} : @{/users/{id}(id=${id})}" th:object="${form}">
+    <div th:replace="~{fragments/layout :: errors}"></div>
+    <p th:if="${id == null}" class="text-secondary">新账号默认禁用，创建后须通过列表中的「设密码」启用。</p>
+    <div class="row">
+      <div class="col-sm-6"><label class="form-label" for="userCode">登录账号</label><input class="form-control" th:field="*{userCode}" maxlength="15" required></div>
+      <div class="col-sm-6"><label class="form-label" for="userName">姓名</label><input class="form-control" th:field="*{userName}" maxlength="15" required></div>
+      <div class="col-sm-6"><label class="form-label" for="gender">性别</label><select class="form-select" th:field="*{gender}" required><option value="">请选择</option><option value="1">女</option><option value="2">男</option></select></div>
+      <div class="col-sm-6"><label class="form-label" for="userRole">角色</label><select class="form-select" th:field="*{userRole}" required><option value="">请选择</option><option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.roleName}"></option></select></div>
+      <div class="col-sm-6"><label class="form-label" for="birthday">生日</label><input class="form-control" type="date" th:field="*{birthday}"></div>
+      <div class="col-sm-6"><label class="form-label" for="phone">联系电话</label><input class="form-control" type="tel" th:field="*{phone}" maxlength="15"></div>
+      <div class="col-12"><label class="form-label" for="address">地址</label><input class="form-control" th:field="*{address}" maxlength="30"></div>
+    </div>
+    <button class="btn btn-primary">保存</button> <a class="btn btn-outline-secondary" th:href="@{/users}">取消</a>
+  </form>
+</main></body></html>

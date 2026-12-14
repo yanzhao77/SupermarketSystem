@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: pageHead('订单管理')}"></head><body hx-history="false">
+<header th:replace="~{fragments/layout :: siteNavigation('bills')}"></header>
+<main class="container py-4">
+  <div class="page-heading"><div><p class="eyebrow">采购管理</p><h1>订单管理</h1></div><a class="btn btn-primary" th:href="@{/bills/new}">新增订单</a></div>
+  <div th:replace="~{fragments/layout :: notices}"></div>
+  <form class="filters" method="get" th:action="@{/bills}" th:attr="hx-get=@{/bills}" hx-target="#results" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#loading" hx-sync="closest main:replace">
+    <label>商品名称<input class="form-control" name="q" type="search" maxlength="100" th:value="${q}"></label>
+    <label>供应商<select class="form-select" name="providerId"><option value="">全部供应商</option><option th:each="p : ${providers}" th:value="${p.id}" th:text="${p.proName}" th:selected="${p.id == providerId}"></option></select></label>
+    <label>支付状态<select class="form-select" name="payment"><option value="">全部状态</option><option value="1" th:selected="${payment == 1}">未支付</option><option value="2" th:selected="${payment == 2}">已支付</option></select></label>
+    <input type="hidden" name="size" th:value="${page.size}"><button class="btn btn-outline-primary">查询</button><span id="loading" class="htmx-indicator" role="status">查询中…</span>
+  </form>
+  <p class="alert alert-warning" data-request-error role="alert" hidden>请求未完成。请重试。</p>
+  <section th:replace="~{bills/results :: results}"></section>
+</main></body></html>

@@ -1,0 +1,18 @@
+<section th:fragment="results" id="results" class="results" aria-label="用户查询结果">
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th scope="col">账号</th><th scope="col">姓名</th><th scope="col">性别</th><th scope="col">电话</th><th scope="col">角色</th><th scope="col">操作</th></tr></thead>
+    <tbody><tr th:if="${page.records.empty}"><td colspan="6" class="empty-state">没有符合条件的用户</td></tr>
+    <tr th:each="row : ${page.records}">
+      <td th:text="${row.userCode}"></td><td th:text="${row.userName}"></td>
+      <td th:text="${row.gender == 1 ? '女' : row.gender == 2 ? '男' : '—'}"></td>
+      <td th:text="${row.phone}"></td><td th:text="${row.roleName ?: '—'}"></td>
+      <td class="actions"><a class="btn btn-sm btn-outline-primary" th:href="@{/users/{id}/edit(id=${row.id})}">编辑</a>
+        <th:block th:if="${row.id != actorId}">
+          <a class="btn btn-sm btn-outline-secondary" th:href="@{/users/{id}/password(id=${row.id})}">设密码</a>
+          <form class="d-inline" method="post" th:action="@{/users/{id}/delete(id=${row.id})}" data-confirm="确定删除该用户？"><button class="btn btn-sm btn-outline-danger">删除</button></form>
+        </th:block>
+      </td>
+    </tr></tbody>
+  </table></div>
+  <nav th:replace="~{fragments/layout :: pagination}"></nav>
+</section>
